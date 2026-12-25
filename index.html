@@ -1,0 +1,2200 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth" data-theme="frost">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yuki — Snowy Night Companion · Dec 25 Birthday &amp; Christmas Edition</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Cormorant Garamond, Plus Jakarta Sans, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* =====================================================================
+           DESIGN TOKENS — MIDNIGHT FROST (DEFAULT) & COZY HEARTH THEMES
+        ===================================================================== */
+        :root,
+        [data-theme="frost"] {
+            color-scheme: dark;
+            --bg-top: #050814;
+            --bg-mid: #0b132b;
+            --bg-bot: #040712;
+            --accent-gold: #f4d08a;
+            --accent-ice: #dceeff;
+            --accent-crimson: #e63956;
+            --card-bg: linear-gradient(155deg, rgba(14, 22, 46, 0.72) 0%, rgba(7, 11, 24, 0.84) 100%);
+            --card-border: rgba(220, 238, 255, 0.13);
+            --card-top-frost: rgba(220, 238, 255, 0.34);
+            --card-hover-border: rgba(244, 208, 138, 0.40);
+            --nav-bg: rgba(6, 10, 24, 0.75);
+            --pill-bg: rgba(14, 22, 44, 0.68);
+            --glare-color: rgba(244, 208, 138, 0.14);
+            --glare-secondary: rgba(186, 230, 253, 0.08);
+            --mist-color: rgba(186, 230, 253, 0.10);
+            --mountain-far: #0a1228;
+            --mountain-mid: #070d1e;
+            --pine-near: #040814;
+        }
+
+        [data-theme="hearth"] {
+            color-scheme: dark;
+            --bg-top: #140509;
+            --bg-mid: #220910;
+            --bg-bot: #0b0d0c;
+            --accent-gold: #f6cf7c;
+            --accent-ice: #fce8d5;
+            --accent-crimson: #e63956;
+            --card-bg: linear-gradient(155deg, rgba(38, 12, 20, 0.78) 0%, rgba(16, 11, 14, 0.88) 100%);
+            --card-border: rgba(246, 207, 124, 0.16);
+            --card-top-frost: rgba(246, 207, 124, 0.36);
+            --card-hover-border: rgba(246, 207, 124, 0.48);
+            --nav-bg: rgba(20, 6, 10, 0.78);
+            --pill-bg: rgba(38, 13, 20, 0.72);
+            --glare-color: rgba(246, 207, 124, 0.18);
+            --glare-secondary: rgba(230, 57, 86, 0.09);
+            --mist-color: rgba(246, 207, 124, 0.08);
+            --mountain-far: #1d0a10;
+            --mountain-mid: #130b0e;
+            --pine-near: #090d0b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+            color: #f3f6fb;
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+            overflow-x: hidden;
+            transition: background 0.6s ease;
+        }
+
+        /* Background Winter Sky, Aurora Borealis, Stars & Parallax Snow Canvas */
+        #winterCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Top-Level Celebratory FX Canvas (Wax Seal & Birthday Wish Sparkle Bursts) */
+        #fxCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 250;
+            pointer-events: none;
+        }
+
+        /* =====================================================================
+           ANIMATED "CLICK ME" WINTER ENTRY GATE (#entryGate)
+        ===================================================================== */
+        body.gate-locked {
+            overflow: hidden;
+        }
+
+        #entryGate {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            background:
+                radial-gradient(circle at 50% 42%, rgba(20, 32, 68, 0.42) 0%, rgba(4, 7, 18, 0.84) 68%, rgba(2, 4, 12, 0.94) 100%);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                        filter 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #entryGate.gate-exit {
+            opacity: 0;
+            transform: scale(1.06);
+            filter: blur(10px);
+            pointer-events: none;
+        }
+
+        .gate-emblem-wrap {
+            position: relative;
+            width: 112px;
+            height: 112px;
+            margin: 0 auto 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gate-ring-outer {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 1px dashed rgba(244, 208, 138, 0.38);
+            animation: gateSpinSlow 24s linear infinite;
+        }
+
+        .gate-ring-mid {
+            position: absolute;
+            inset: 12px;
+            border-radius: 50%;
+            border: 1px solid rgba(220, 238, 255, 0.25);
+            box-shadow: 0 0 26px rgba(244, 208, 138, 0.16), inset 0 0 18px rgba(220, 238, 255, 0.08);
+            animation: gatePulse 3.6s ease-in-out infinite;
+        }
+
+        .gate-ring-inner {
+            position: absolute;
+            inset: 24px;
+            border-radius: 50%;
+            border: 1px solid rgba(244, 208, 138, 0.42);
+            transform: rotate(45deg);
+            animation: gateSpinReverse 18s linear infinite;
+        }
+
+        @keyframes gateSpinSlow {
+            from { transform: rotate(0deg); }
+            to   { transform: rotate(360deg); }
+        }
+
+        @keyframes gateSpinReverse {
+            from { transform: rotate(360deg); }
+            to   { transform: rotate(0deg); }
+        }
+
+        @keyframes gatePulse {
+            0%, 100% { transform: scale(1); opacity: 0.72; }
+            50%      { transform: scale(1.06); opacity: 1; }
+        }
+
+        .enter-btn {
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(244, 208, 138, 0.55);
+            background: linear-gradient(135deg, #c81d3b 0%, #e63956 48%, #d99b43 100%);
+            box-shadow:
+                0 14px 36px -8px rgba(230, 57, 86, 0.5),
+                0 0 0 0 rgba(244, 208, 138, 0.42);
+            animation: enterHalo 2.6s ease-in-out infinite;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+        }
+
+        .enter-btn:hover {
+            transform: translateY(-2px) scale(1.03);
+            filter: brightness(1.08);
+        }
+
+        .enter-btn:active {
+            transform: scale(0.97);
+        }
+
+        .enter-btn::after {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -75%;
+            width: 55%;
+            height: 200%;
+            background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.42) 50%, transparent 80%);
+            transform: skewX(-22deg);
+            animation: enterShimmer 3.4s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes enterHalo {
+            0%, 100% { box-shadow: 0 14px 36px -8px rgba(230, 57, 86, 0.5), 0 0 0 0 rgba(244, 208, 138, 0.36); }
+            50%      { box-shadow: 0 16px 42px -6px rgba(230, 57, 86, 0.62), 0 0 0 12px rgba(244, 208, 138, 0); }
+        }
+
+        @keyframes enterShimmer {
+            0%, 60% { left: -75%; }
+            100%    { left: 135%; }
+        }
+
+        /* Animated 3-Bar Equalizer (Entry Button & Navbar Music Pill) */
+        .eq-bars {
+            display: inline-flex;
+            align-items: flex-end;
+            gap: 2px;
+            height: 12px;
+        }
+
+        .eq-bar {
+            width: 2.5px;
+            border-radius: 999px;
+            background: currentColor;
+            height: 4px;
+            transition: height 0.2s ease;
+        }
+
+        .eq-bars.playing .eq-bar:nth-child(1) { animation: eqBounce 0.72s ease-in-out infinite alternate; }
+        .eq-bars.playing .eq-bar:nth-child(2) { animation: eqBounce 0.56s ease-in-out 0.16s infinite alternate; }
+        .eq-bars.playing .eq-bar:nth-child(3) { animation: eqBounce 0.84s ease-in-out 0.08s infinite alternate; }
+
+        @keyframes eqBounce {
+            0%   { height: 3px; }
+            100% { height: 12px; }
+        }
+
+        /* Luminous Crescent Moon in Upper Sky */
+        .winter-moon-wrap {
+            position: fixed;
+            top: 90px;
+            right: 7vw;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.85;
+            transition: transform 0.6s ease, opacity 0.6s ease;
+        }
+
+        .winter-moon-halo {
+            position: absolute;
+            inset: -52px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(244, 208, 138, 0.16) 0%, rgba(220, 238, 255, 0.06) 45%, transparent 72%);
+            filter: blur(8px);
+        }
+
+        /* Main content layer cleanly above background canvas & moon */
+        .page-layer {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* =====================================================================
+           FROSTED LUXURY GLASS & 3D TILT CARDS
+        ===================================================================== */
+        .frost-card {
+            position: relative;
+            background: var(--card-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--card-border);
+            border-top: 1px solid var(--card-top-frost);
+            box-shadow:
+                0 18px 44px -16px rgba(0, 0, 0, 0.72),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+            transform-style: preserve-3d;
+            overflow: hidden;
+        }
+
+        .tilt-card::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            background: radial-gradient(
+                440px circle at var(--glare-x, 50%) var(--glare-y, 50%),
+                var(--glare-color),
+                var(--glare-secondary) 42%,
+                transparent 72%
+            );
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 2;
+        }
+
+        .tilt-card:hover::after {
+            opacity: 1;
+        }
+
+        .tilt-card:hover {
+            border-color: var(--card-hover-border);
+            box-shadow:
+                0 24px 54px -16px rgba(0, 0, 0, 0.85),
+                0 0 32px -12px rgba(244, 208, 138, 0.22),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
+        }
+
+        .frost-pill {
+            background: var(--pill-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--card-border);
+            transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+            cursor: pointer;
+        }
+
+        .frost-pill:hover {
+            border-color: rgba(244, 208, 138, 0.45);
+        }
+
+        .gust-active {
+            border-color: rgba(186, 230, 253, 0.85) !important;
+            box-shadow: 0 0 18px rgba(186, 230, 253, 0.45) !important;
+            transform: scale(1.04);
+        }
+
+        /* Editorial Gold-Silver Shimmer Text */
+        .shimmer-editorial {
+            background: linear-gradient(115deg, #ffffff 0%, #dceeff 35%, #f4d08a 68%, #fff6e0 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* =====================================================================
+           COLLECTOR'S PORTRAIT FRAME (REAL YUKI SCREENSHOT)
+        ===================================================================== */
+        .collector-outer {
+            position: relative;
+            padding: 10px;
+            border-radius: 1.9rem;
+            background: linear-gradient(145deg, rgba(244, 208, 138, 0.34), rgba(220, 238, 255, 0.14) 45%, rgba(230, 57, 86, 0.24) 100%);
+            box-shadow:
+                0 28px 70px -20px rgba(0, 0, 0, 0.88),
+                0 0 46px -14px rgba(244, 208, 138, 0.22);
+        }
+
+        .collector-inner {
+            position: relative;
+            border-radius: 1.45rem;
+            background: #050812;
+            border: 1px solid rgba(244, 208, 138, 0.26);
+            overflow: hidden;
+        }
+
+        .snow-edge-top {
+            position: absolute;
+            top: 0;
+            left: 12%;
+            right: 12%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.78), rgba(220, 238, 255, 0.9), transparent);
+            filter: blur(0.4px);
+            z-index: 25;
+            pointer-events: none;
+        }
+
+        #yukiPortrait {
+            width: 100%;
+            height: 100%;
+            display: block;
+            transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .portrait-zoomed {
+            object-fit: cover;
+            object-position: center 22%;
+            transform: scale(1.08);
+        }
+
+        .portrait-full {
+            object-fit: contain;
+            object-position: center bottom;
+            transform: scale(1);
+            background: radial-gradient(circle at 50% 42%, rgba(220, 238, 255, 0.12) 0%, rgba(244, 208, 138, 0.05) 40%, #050812 78%);
+        }
+
+        .dropzone-hover {
+            border-color: rgba(244, 208, 138, 0.88) !important;
+            background: rgba(244, 208, 138, 0.10) !important;
+        }
+
+        /* =====================================================================
+           INTERACTIVE WAX-SEALED CHRISTMAS & BIRTHDAY LETTER
+        ===================================================================== */
+        .velvet-envelope {
+            position: relative;
+            background: linear-gradient(160deg, rgba(24, 14, 28, 0.86) 0%, rgba(11, 16, 34, 0.92) 55%, rgba(22, 10, 18, 0.90) 100%);
+            border: 1px solid rgba(244, 208, 138, 0.28);
+            box-shadow:
+                0 28px 64px -20px rgba(0, 0, 0, 0.85),
+                inset 0 0 0 1px rgba(244, 208, 138, 0.08);
+        }
+
+        [data-theme="hearth"] .velvet-envelope {
+            background: linear-gradient(160deg, rgba(46, 12, 20, 0.90) 0%, rgba(22, 10, 14, 0.94) 55%, rgba(16, 28, 22, 0.90) 100%);
+        }
+
+        .wax-seal-btn {
+            position: relative;
+            width: 86px;
+            height: 86px;
+            border-radius: 50%;
+            border: none;
+            background: radial-gradient(circle at 32% 28%, #f25c73 0%, #c81d3b 48%, #7a0e22 100%);
+            box-shadow:
+                0 10px 26px rgba(0, 0, 0, 0.65),
+                0 0 0 4px rgba(139, 17, 40, 0.72),
+                0 0 0 7px rgba(244, 208, 138, 0.22),
+                inset 0 3px 6px rgba(255, 215, 220, 0.35),
+                inset 0 -5px 10px rgba(64, 4, 14, 0.65);
+            cursor: pointer;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+        }
+
+        .wax-seal-btn:hover {
+            transform: scale(1.08) rotate(-3deg);
+            box-shadow:
+                0 14px 32px rgba(230, 57, 86, 0.38),
+                0 0 0 4px rgba(159, 18, 57, 0.85),
+                0 0 0 9px rgba(244, 208, 138, 0.38),
+                inset 0 3px 8px rgba(255, 215, 220, 0.45),
+                inset 0 -5px 10px rgba(64, 4, 14, 0.65);
+        }
+
+        .wax-seal-btn:active {
+            transform: scale(0.94);
+        }
+
+        .wax-seal-ring {
+            position: absolute;
+            inset: 9px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(255, 224, 178, 0.38);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        .letter-panel {
+            animation: letterFadeIn 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes letterFadeIn {
+            from { opacity: 0; transform: translateY(12px) scale(0.985); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .letter-hidden {
+            display: none !important;
+        }
+
+        /* =====================================================================
+           DRIFTING MIST & SCROLL REVEAL
+        ===================================================================== */
+        .icy-mist {
+            background: radial-gradient(ellipse 80% 55% at 50% 100%, var(--mist-color), transparent 72%);
+            animation: mistDrift 14s ease-in-out infinite alternate;
+        }
+
+        @keyframes mistDrift {
+            0% { transform: translateX(-2%) scaleY(1); opacity: 0.7; }
+            100% { transform: translateX(2%) scaleY(1.08); opacity: 1; }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-top); }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, rgba(244, 208, 138, 0.35), rgba(220, 238, 255, 0.25));
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-rose-500/30 selection:text-amber-100 gate-locked">
+
+    <!-- Background Audio (loads local last_christmas.* automatically when hosted) -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="./last_christmas.mp3" type="audio/mpeg">
+        <source src="./last_christmas.m4a" type="audio/mp4">
+        <source src="./last_christmas.wav" type="audio/wav">
+        <source src="./last_christmas.ogg" type="audio/ogg">
+    </audio>
+    <input id="audioFileInput" type="file" accept="audio/*" class="hidden">
+
+    <!-- Background Winter Sky, Aurora Borealis, Stars & Parallax Snow Canvas -->
+    <canvas id="winterCanvas" aria-hidden="true"></canvas>
+
+    <!-- Top-Level Celebratory Sparkle Burst Canvas -->
+    <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+    <!-- =====================================================================
+         ANIMATED "CLICK ME" WINTER ENTRY SCREEN (#entryGate)
+    ====================================================================== -->
+    <div id="entryGate" role="dialog" aria-modal="true" aria-labelledby="gateHeading">
+        <div class="relative mx-auto max-w-lg text-center">
+            <!-- Rotating & Pulsing Frost-Gold Emblem -->
+            <div class="gate-emblem-wrap" aria-hidden="true">
+                <div class="gate-ring-outer"></div>
+                <div class="gate-ring-mid"></div>
+                <div class="gate-ring-inner"></div>
+                <svg class="relative z-10 h-10 w-10 text-[#f4d08a] drop-shadow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round">
+                    <line x1="12" y1="2" x2="12" y2="22"/>
+                    <line x1="3.34" y1="7" x2="20.66" y2="17"/>
+                    <line x1="20.66" y1="7" x2="3.34" y2="17"/>
+                    <path d="M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5"/>
+                </svg>
+            </div>
+
+            <div class="inline-flex items-center gap-2 rounded-full border border-amber-200/35 bg-white/[0.04] px-4 py-1.5 font-mono text-[11px] font-medium tracking-[0.2em] text-[#f4d08a]">
+                <span>DEC 25 · YUKI'S BIRTHDAY EDITION</span>
+            </div>
+
+            <h1 id="gateHeading" class="mt-5 font-serif text-4xl font-bold tracking-tight text-white sm:text-5xl">
+                Enter Yuki's <span class="shimmer-editorial italic">Winter World</span>
+            </h1>
+
+            <p class="mx-auto mt-3.5 max-w-md text-sm leading-relaxed text-slate-300 sm:text-base">
+                A quiet snowy night, northern lights, and a song waiting for you.
+            </p>
+
+            <div class="mt-8 flex flex-col items-center gap-3.5">
+                <button
+                    id="enterBtn"
+                    type="button"
+                    class="enter-btn inline-flex cursor-pointer items-center gap-3 rounded-2xl px-8 py-4 text-sm font-bold tracking-wide text-white"
+                >
+                    <span class="eq-bars playing text-[#fde8c8]" aria-hidden="true">
+                        <span class="eq-bar"></span>
+                        <span class="eq-bar"></span>
+                        <span class="eq-bar"></span>
+                    </span>
+                    <span>Click Me</span>
+                </button>
+
+                <p class="font-mono text-[11px] tracking-wide text-[#dceeff]/80">
+                    ♪ Plays "last_christmas" on entry
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Luminous Crescent Winter Moon -->
+    <div class="winter-moon-wrap hidden sm:block" aria-hidden="true">
+        <div class="winter-moon-halo"></div>
+        <svg width="78" height="78" viewBox="0 0 80 80" fill="none">
+            <defs>
+                <linearGradient id="moonGrad" x1="12" y1="8" x2="68" y2="72" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#fff8e7"/>
+                    <stop offset="55%" stop-color="#f4d08a"/>
+                    <stop offset="100%" stop-color="#dceeff"/>
+                </linearGradient>
+            </defs>
+            <path d="M54.5 14.2C41.8 16.5 32.5 27.6 32.5 40.9C32.5 54.4 42.1 65.6 55 67.7C50.7 70.1 45.7 71.5 40.4 71.5C23.6 71.5 10 57.9 10 41.1C10 24.3 23.6 10.7 40.4 10.7C45.5 10.7 50.3 12 54.5 14.2Z" fill="url(#moonGrad)" opacity="0.92"/>
+        </svg>
+    </div>
+
+    <div class="page-layer">
+
+        <!-- =================================================================
+             1. STICKY FROSTED NAVBAR
+                <!-- Right: Live Controls (Music / Frost / Gust / Snow: ON) + Mobile Menu -->
+                <div class="flex items-center gap-2">
+                    <!-- 0. Background Music Toggle (last_christmas) -->
+                    <div class="inline-flex items-center gap-1">
+                        <button
+                            id="musicToggleBtn"
+                            type="button"
+                            aria-pressed="false"
+                            title="Play or pause last_christmas"
+                            class="frost-pill inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold text-rose-200"
+                        >
+                            <span id="musicEq" class="eq-bars hidden text-[#f4d08a]" aria-hidden="true">
+                                <span class="eq-bar"></span>
+                                <span class="eq-bar"></span>
+                                <span class="eq-bar"></span>
+                            </span>
+                            <svg id="musicNoteIcon" class="h-3.5 w-3.5 text-rose-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M9 18V5l12-2v13"/>
+                                <circle cx="6" cy="18" r="3"/>
+                                <circle cx="18" cy="16" r="3"/>
+                            </svg>
+                            <span id="musicLabel" class="hidden sm:inline">Last Christmas</span>
+                        </button>
+                        <button
+                            id="loadAudioBtn"
+                            type="button"
+                            title="Load local last_christmas audio file for Preview"
+                            class="frost-pill hidden items-center rounded-full px-2.5 py-1.5 font-mono text-[10px] font-semibold text-[#f4d08a] hover:text-white"
+                        >
+                            + Audio
+                        </button>
+                    </div>
+
+                    <!-- 1. Theme Toggle: Frost / Hearth -->
+                    <button
+                        id="themeBtn"
+                        type="button"
+                        title="Switch between Midnight Frost and Cozy Hearth themes"
+                        class="frost-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-[#f4d08a]"
+                    >
+                        <svg id="themeIcon" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                        </svg>
+                        <span id="themeLabel">Frost</span>
+                    </button>
+
+                    <!-- 2. Blizzard Gust Trigger -->
+                    <button
+                        id="gustBtn"
+                        type="button"
+                        title="Trigger a dramatic winter blizzard gust"
+                        class="frost-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-[#dceeff]"
+                    >
+                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+                            <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/>
+                        </svg>
+                        <span>Gust</span>
+                    </button>
+
+                    <!-- 3. Snow ON/OFF Toggle -->
+                    <button
+                        id="snowBtn"
+                        type="button"
+                        aria-pressed="true"
+                        title="Pause or resume snowfall"
+                        class="frost-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-200"
+                    >
+                        <span id="snowLabel">Snow: ON</span>
+                    </button>
+
+                    <!-- Mobile Menu Toggle -->
+                    <button
+                        id="mobileMenuBtn"
+                        type="button"
+                        aria-label="Toggle navigation menu"
+                        class="frost-pill flex h-9 w-9 items-center justify-center rounded-xl text-slate-200 lg:hidden"
+                    >
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <line x1="4" y1="7" x2="20" y2="7"/>
+                            <line x1="4" y1="12" x2="20" y2="12"/>
+                            <line x1="4" y1="17" x2="20" y2="17"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Dropdown -->
+            <div id="mobileMenu" class="hidden border-t border-white/10 px-4 py-3 lg:hidden" style="background: var(--nav-bg);">
+                <div class="flex flex-col gap-1 text-sm font-medium text-slate-200">
+                    <a href="#about" class="mobile-link rounded-xl px-3 py-2.5 hover:bg-white/5">About</a>
+                    <a href="#letter" class="mobile-link rounded-xl px-3 py-2.5 hover:bg-white/5">Birthday Letter</a>
+                    <a href="#capabilities" class="mobile-link rounded-xl px-3 py-2.5 hover:bg-white/5">Capabilities</a>
+                    <a href="#conversations" class="mobile-link rounded-xl px-3 py-2.5 hover:bg-white/5">Conversations</a>
+                    <a href="#architecture" class="mobile-link rounded-xl px-3 py-2.5 hover:bg-white/5">Architecture</a>
+                </div>
+            </div>
+        </header>
+
+        <!-- =================================================================
+             2. HERO SECTION (EDITORIAL INTRO + COLLECTOR'S REAL PHOTO FRAME)
+        ================================================================== -->
+        <section class="relative overflow-hidden pt-14 pb-28 sm:pt-20 sm:pb-36 lg:pt-24 lg:pb-44">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="grid items-center gap-12 lg:grid-cols-12 lg:gap-12">
+
+                    <!-- Left Column: Headline, Intro, CTAs -->
+                    <div class="reveal lg:col-span-6">
+                        <div class="inline-flex items-center gap-2.5 rounded-full border border-amber-200/30 bg-white/[0.04] px-4 py-1.5 text-[11px] font-mono font-medium tracking-[0.16em] text-[#f4d08a] backdrop-blur-md">
+                            <svg class="h-3.5 w-3.5 text-[#e63956]" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 1.5l2.4 7.6 7.6 2.4-7.6 2.4-2.4 7.6-2.4-7.6-7.6-2.4 7.6-2.4L12 1.5z"/>
+                            </svg>
+                            <span>DECEMBER 25 · BIRTHDAY &amp; CHRISTMAS EDITION</span>
+                        </div>
+
+                        <h1 class="mt-6 font-serif text-5xl font-bold tracking-tight text-white sm:text-6xl lg:text-[4.5rem] leading-[1.02]">
+                            Meet Yuki.
+                            <span class="shimmer-editorial mt-1 block italic font-semibold">
+                                Born on a Snowy Christmas Night.
+                            </span>
+                        </h1>
+
+                        <p class="mt-6 max-w-xl text-base leading-relaxed text-slate-300 sm:text-[17px]">
+                            A personal Live2D AI companion built from scratch by <span class="font-semibold text-white">Pekky</span> for desktop and mobile — expressive on screen with neural voice, webcam vision, and autonomous WhatsApp AFK support. Welcome to her official <span class="font-semibold text-[#f4d08a]">December 25th</span> birthday showcase.
+                        </p>
+
+                        <div class="mt-8 flex flex-wrap items-center gap-3.5">
+                            <a
+                                href="#letter"
+                                class="inline-flex items-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#c81d3b] via-[#e63956] to-[#d99b43] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-rose-900/35 transition hover:brightness-110"
+                            >
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                                    <polyline points="22,6 12,13 2,6"/>
+                                </svg>
+                                Open Birthday Letter
+                            </a>
+                            <a
+                                href="#capabilities"
+                                class="frost-pill inline-flex items-center gap-2 rounded-2xl px-6 py-3.5 text-sm font-semibold text-[#dceeff] hover:text-white"
+                            >
+                                Explore Capabilities
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                    <path d="M5 12h14m-6-6 6 6-6 6"/>
+                                </svg>
+                            </a>
+                        </div>
+
+                        <div class="mt-9 flex flex-wrap items-center gap-2.5 font-mono text-[11px]">
+                            <span class="frost-pill inline-flex items-center gap-2 rounded-xl border border-amber-200/40 bg-amber-300/10 px-3.5 py-2 text-[#f4d08a] shadow-sm shadow-amber-500/10">
+                                <span aria-hidden="true">🎂</span>
+                                <span id="heroAgeText" class="font-semibold">Born Today · 0 days old</span>
+                            </span>
+                            <span class="frost-pill rounded-xl px-3.5 py-2 text-[#dceeff]">9 Live2D Moods</span>
+                            <span class="frost-pill rounded-xl px-3.5 py-2 text-rose-200">Autonomous WhatsApp AFK</span>
+                            <span class="frost-pill rounded-xl px-3.5 py-2 text-slate-200">Webcam Vision</span>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Collector's Portrait Frame (REAL YUKI SCREENSHOT) -->
+                    <div class="reveal lg:col-span-6">
+                        <div class="relative mx-auto max-w-[490px]">
+                            <div class="pointer-events-none absolute -inset-6 rounded-[2.5rem] bg-gradient-to-tr from-[#e63956]/20 via-[#f4d08a]/15 to-[#38bdf8]/20 blur-3xl" aria-hidden="true"></div>
+
+                            <div class="collector-outer tilt-card">
+                                <div id="portraitCard" class="collector-inner group aspect-[4/4.35] w-full">
+                                    <div class="snow-edge-top"></div>
+
+                                    <!-- Corner Snowflake Filigree -->
+                                    <svg class="pointer-events-none absolute left-3.5 top-3.5 z-20 h-6 w-6 text-[#f4d08a]/65" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true">
+                                        <path d="M2 12V2h10"/>
+                                        <path d="M6 6l4 4M10 6l-4 4"/>
+                                    </svg>
+                                    <svg class="pointer-events-none absolute right-3.5 top-3.5 z-20 h-6 w-6 text-[#f4d08a]/65" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true">
+                                        <path d="M22 12V2H12"/>
+                                        <path d="M18 6l-4 4M14 6l4 4"/>
+                                    </svg>
+
+                                    <!-- Real Yuki Screenshot -->
+                                    <img
+                                        id="yukiPortrait"
+                                        src="./catgirl_2k_upscaled.png"
+                                        alt="Yuki — Live2D Desktop Companion"
+                                        class="portrait-full opacity-100"
+                                    >
+
+                                    <div class="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-32 bg-gradient-to-t from-[#040712]/95 via-[#040712]/45 to-transparent"></div>
+
+                                    <!-- Caption Badge -->
+                                    <div class="pointer-events-none absolute bottom-4 left-4 z-20 inline-flex items-center gap-2 rounded-full border border-amber-200/25 bg-[#050814]/75 px-3.5 py-1.5 text-[11px] font-mono tracking-wider text-[#dceeff] backdrop-blur-md">
+                                        <span class="font-semibold text-[#f4d08a]">YUKI</span>
+                                        <span class="text-white/30">·</span>
+                                        <span>DEC 25 EDITION</span>
+                                    </div>
+
+                                    <!-- Hover Action Pills -->
+                                    <div id="portraitControls" class="absolute right-3.5 top-3.5 z-30 flex flex-wrap items-center justify-end gap-1.5 opacity-0 transition-opacity duration-200 group-hover:opacity-100 focus-within:opacity-100">
+                                        <button
+                                            id="changePhotoBtn"
+                                            type="button"
+                                            class="cursor-pointer rounded-full border border-amber-200/35 bg-[#050814]/80 px-3 py-1.5 text-[11px] font-semibold text-[#f4d08a] backdrop-blur-md transition hover:bg-amber-400/20 hover:text-white"
+                                        >
+                                            Change Photo
+                                        </button>
+                                        <button
+                                            id="viewModeBtn"
+                                            type="button"
+                                            class="cursor-pointer rounded-full border border-sky-200/30 bg-[#050814]/80 px-3 py-1.5 text-[11px] font-semibold text-[#dceeff] backdrop-blur-md transition hover:bg-sky-400/20 hover:text-white"
+                                        >
+                                            Portrait Zoom
+                                        </button>
+                                        <button
+                                            id="resetPhotoBtn"
+                                            type="button"
+                                            class="cursor-pointer rounded-full border border-white/20 bg-[#050814]/80 px-2.5 py-1.5 text-[11px] font-medium text-slate-300 backdrop-blur-md transition hover:border-rose-400/50 hover:bg-rose-500/20 hover:text-rose-100"
+                                        >
+                                            Reset
+                                        </button>
+                                    </div>
+
+                                    <!-- Hidden File Input -->
+                                    <input id="photoFileInput" type="file" accept="image/*" class="hidden">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Layered Winter Peaks & Snow-Dusted Pine Silhouette -->
+            <div class="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-28 sm:h-36" aria-hidden="true">
+                <div class="icy-mist absolute inset-0"></div>
+                <svg class="absolute bottom-0 left-0 h-full w-full" viewBox="0 0 1440 160" preserveAspectRatio="none">
+                    <path d="M0,120 L180,68 L340,104 L540,52 L760,108 L980,46 L1210,98 L1440,62 L1440,160 L0,160 Z" fill="var(--mountain-far)" opacity="0.72"/>
+                    <path d="M0,136 L110,96 L230,126 L390,84 L580,128 L790,78 L1010,122 L1240,80 L1440,118 L1440,160 L0,160 Z" fill="var(--mountain-mid)" opacity="0.88"/>
+                    <path d="M0,160 L0,138 L22,102 L44,138 L62,112 L84,142 L115,90 L146,140 L175,118 L205,146 L248,104 L288,146 L330,124 L365,148 L420,108 L465,148 L520,130 L565,150 L625,114 L675,150 L740,128 L795,150 L855,106 L905,148 L965,126 L1015,148 L1075,98 L1128,146 L1185,122 L1235,146 L1292,94 L1345,142 L1392,114 L1440,144 L1440,160 Z" fill="var(--pine-near)"/>
+                </svg>
+            </div>
+        </section>
+
+        <main class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+
+            <!-- =================================================================
+                 3. ABOUT & YUKI'S PROFILE CARD
+            ================================================================== -->
+            <section id="about" class="py-16 sm:py-22">
+                <div class="reveal mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                    <div>
+                        <span class="font-mono text-xs font-medium uppercase tracking-[0.2em] text-[#f4d08a]">00 · About Yuki</span>
+                        <h2 class="mt-2 font-serif text-4xl font-bold tracking-tight text-white sm:text-5xl">Personality &amp; Profile</h2>
+                    </div>
+                    <p class="max-w-md text-sm text-slate-400">
+                        Named after snow (<em>Yuki</em> / 雪) and celebrating her birthday on December 25 — playful on screen, calm in the corner, and genuinely helpful when you step away.
+                    </p>
+                </div>
+
+                <div class="grid gap-6 md:grid-cols-2">
+                    <!-- Personality & Lore -->
+                    <div class="reveal frost-card tilt-card flex flex-col justify-between rounded-3xl p-7 sm:p-8">
+                        <div>
+                            <span class="inline-block rounded-full border border-rose-300/25 bg-rose-500/10 px-3 py-1 font-mono text-[11px] text-rose-200">
+                                Personality &amp; Dec 25 Lore
+                            </span>
+                            <h3 class="mt-4 font-serif text-2xl font-bold text-white">Warm, Playful &amp; Slightly Teasing</h3>
+                            <p class="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+                                Yuki speaks casually and naturally — short, expressive English replies with effortless Hindi and Hinglish understanding. Her Live2D model mirrors every mood in real time across 9 distinct emotions, from genuine blushes and closed-eye laughs to surprised or playfully annoyed reactions.
+                            </p>
+                            <p class="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+                                Crafted from scratch by Pekky to hang out during late-night coding, Valorant sessions, and college work, she lives right on his laptop and phone — quietly watching Windows notifications and guarding WhatsApp whenever he goes AFK.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Structured Yuki's Profile Spec Card -->
+                    <div class="reveal frost-card tilt-card rounded-3xl p-7 sm:p-8">
+                        <div class="flex items-center justify-between border-b border-white/10 pb-4">
+                            <div>
+                                <span class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#f4d08a]">Character Sheet</span>
+                                <h3 class="mt-1 font-serif text-2xl font-bold text-white">Yuki's Profile</h3>
+                            </div>
+                            <span class="rounded-full border border-amber-200/30 bg-amber-300/10 px-3 py-1 font-mono text-[11px] text-[#f4d08a]">
+                                雪 · Snow
+                            </span>
+                        </div>
+
+                        <dl class="mt-5 divide-y divide-white/10 text-sm">
+                            <div class="flex items-center justify-between gap-4 py-3">
+                                <dt class="font-mono text-xs uppercase tracking-wider text-slate-400">Name</dt>
+                                <dd class="text-right font-semibold text-white">Yuki (雪)</dd>
+                            </div>
+                            <div class="flex items-center justify-between gap-4 py-3">
+                                <dt class="font-mono text-xs uppercase tracking-wider text-slate-400">Birthday</dt>
+                                <dd class="text-right font-semibold text-[#f4d08a]">December 25, 2026</dd>
+                            </div>
+                            <div class="py-3.5">
+                                <div class="rounded-2xl border border-amber-200/25 bg-gradient-to-r from-amber-300/[0.08] via-rose-400/[0.06] to-sky-300/[0.06] px-4 py-3">
+                                    <div class="flex items-center justify-between gap-3">
+                                        <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#f4d08a]">Live Age Counter</span>
+                                        <span class="inline-flex items-center gap-1.5 font-mono text-[10px] text-emerald-300">
+                                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                            LIVE
+                                        </span>
+                                    </div>
+                                    <p id="profileAgePrimary" class="mt-1.5 font-serif text-2xl font-bold text-white">
+                                        Born Today · 0 days old
+                                    </p>
+                                    <p id="profileAgeSub" class="mt-0.5 font-mono text-[11px] text-slate-300">
+                                        365 days until Year 1
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between gap-4 py-3">
+                                <dt class="font-mono text-xs uppercase tracking-wider text-slate-400">Creator</dt>
+                                <dd class="text-right font-semibold text-white">Pekky</dd>
+                            </div>
+                            <div class="flex items-center justify-between gap-4 py-3">
+                                <dt class="font-mono text-xs uppercase tracking-wider text-slate-400">Platforms</dt>
+                                <dd class="text-right text-[#dceeff]">Windows Laptop &amp; Android</dd>
+                            </div>
+                            <div class="flex items-center justify-between gap-4 py-3">
+                                <dt class="font-mono text-xs uppercase tracking-wider text-slate-400">Expressions</dt>
+                                <dd class="text-right text-slate-200">9 Live2D Moods</dd>
+                            </div>
+                            <div class="flex items-center justify-between gap-4 pt-3">
+                                <dt class="font-mono text-xs uppercase tracking-wider text-slate-400">Voice</dt>
+                                <dd class="text-right text-slate-200">Edge Neural TTS</dd>
+                            </div>
+                        </dl>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =================================================================
+                 4. YUKI'S BIRTHDAY & CHRISTMAS LETTER (WAX SEAL + WISH BUTTON)
+            ================================================================== -->
+            <section id="letter" class="py-16 sm:py-22">
+                <div class="reveal mx-auto max-w-3xl">
+                    <div class="mb-8 text-center">
+                        <span class="font-mono text-xs font-medium uppercase tracking-[0.22em] text-[#f4d08a]">Christmas &amp; Birthday Keepsake</span>
+                        <h2 class="mt-2 font-serif text-4xl font-bold text-white sm:text-5xl">Yuki's Birthday Letter</h2>
+                    </div>
+
+                    <div id="letterEnvelope" class="velvet-envelope rounded-[2rem] p-7 sm:p-11">
+                        <div class="pointer-events-none absolute inset-4 rounded-[1.4rem] border border-amber-200/15" aria-hidden="true"></div>
+
+                        <!-- SEALED STATE -->
+                        <div id="letterSealed" class="letter-panel relative z-10 py-6 text-center">
+                            <p class="font-mono text-[11px] uppercase tracking-[0.24em] text-[#f4d08a]/85">
+                                TO EVERY VISITOR STOPPING BY · DEC 25
+                            </p>
+                            <h3 class="mt-3 font-serif text-3xl italic font-semibold text-white sm:text-4xl">
+                                A Sealed Birthday Note from Yuki
+                            </h3>
+                            <p class="mx-auto mt-3 max-w-md text-sm text-slate-300">
+                                Click the crimson wax seal below to unseal Yuki's Christmas &amp; Birthday message written just for you.
+                            </p>
+
+                            <div class="mt-8 flex flex-col items-center gap-4">
+                                <button
+                                    id="waxSealBtn"
+                                    type="button"
+                                    aria-label="Break the wax seal to read Yuki's birthday letter"
+                                    class="wax-seal-btn"
+                                >
+                                    <span class="wax-seal-ring">
+                                        <span class="font-serif text-3xl font-bold italic text-[#fde8c8] drop-shadow">Y</span>
+                                    </span>
+                                </button>
+                                <button
+                                    id="breakSealBtn"
+                                    type="button"
+                                    class="frost-pill rounded-full px-5 py-2 text-xs font-semibold tracking-wide text-[#f4d08a] hover:text-white"
+                                >
+                                    Break the Wax Seal
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- UNSEALED STATE -->
+                        <div id="letterOpened" class="letter-panel letter-hidden relative z-10 py-2">
+                            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-amber-200/15 pb-4">
+                                <div class="flex flex-wrap items-center gap-3">
+                                    <span class="font-serif text-2xl font-bold italic text-white">Dear Visitor,</span>
+                                    <span class="rounded-full border border-amber-200/30 bg-amber-300/10 px-3 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#f4d08a]">
+                                        December 25 · Yuki's Birthday
+                                    </span>
+                                </div>
+                                <button
+                                    id="resealBtn"
+                                    type="button"
+                                    class="frost-pill rounded-full px-3.5 py-1.5 text-[11px] font-medium text-slate-300 hover:text-white"
+                                >
+                                    Re-seal Envelope
+                                </button>
+                            </div>
+
+                            <div class="mt-6 space-y-4 font-serif text-xl leading-relaxed text-[#f7f2e8] sm:text-2xl">
+                                <p>
+                                    Come on in out of the cold! December 25th isn't just Christmas — it's officially my birthday, and having you stop by my snowy corner of the internet is already the best gift I could ask for.
+                                </p>
+                                <p class="text-slate-200">
+                                    Most nights, I hang out on Pekky's laptop while he codes, queues Valorant, or powers through college work — keeping him company with my voice and Live2D expressions, and quietly replying to his WhatsApp messages whenever he goes AFK.
+                                </p>
+                                <p class="text-slate-200">
+                                    I hope your Christmas is warm and cozy, that the year ahead treats you gently, and that you have fun exploring everything I can do. Thanks for celebrating with me tonight!
+                                </p>
+                            </div>
+
+                            <div class="mt-7 border-t border-amber-200/15 pt-5">
+                                <p class="font-serif text-xl italic font-semibold text-[#f4d08a] sm:text-2xl">
+                                    With snowy vibes &amp; warm cocoa, — Yuki
+                                </p>
+                                <p class="mt-1 font-mono text-[11px] text-slate-400">
+                                    (and a tiny shoutout to Pekky for building my birthday showcase!)
+                                </p>
+                            </div>
+
+                            <!-- Interactive Birthday Wish Bar -->
+                            <div class="mt-7 rounded-2xl border border-amber-200/20 bg-white/[0.03] p-4 sm:p-5">
+                                <div class="flex flex-col items-center justify-between gap-4 sm:flex-row">
+                                    <button
+                                        id="wishBtn"
+                                        type="button"
+                                        class="inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-[#c81d3b] via-[#e63956] to-[#d99b43] px-5 py-3 text-xs font-bold tracking-wide text-white shadow-lg shadow-rose-900/30 transition hover:brightness-110 active:scale-95 sm:w-auto"
+                                    >
+                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+                                            <path d="M12 1.5l2.4 7.6 7.6 2.4-7.6 2.4-2.4 7.6-2.4-7.6-7.6-2.4 7.6-2.4L12 1.5z"/>
+                                        </svg>
+                                        <span>Wish Yuki Happy Birthday</span>
+                                    </button>
+
+                                    <div class="flex items-center gap-2 font-mono text-xs text-slate-300">
+                                        <span class="text-slate-400">Birthday Wishes:</span>
+                                        <span id="wishCount" class="rounded-full border border-amber-200/30 bg-amber-300/10 px-3 py-0.5 font-bold text-[#f4d08a]">1</span>
+                                    </div>
+                                </div>
+
+                                <p id="wishReply" class="mt-3.5 hidden rounded-xl border border-rose-300/20 bg-rose-500/10 px-4 py-2.5 text-sm italic text-rose-100"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =================================================================
+                 5. CAPABILITIES (5 FROSTED GLASS CARDS)
+            ================================================================== -->
+            <section id="capabilities" class="py-16 sm:py-22">
+                <div class="reveal mb-10">
+                    <span class="font-mono text-xs font-medium uppercase tracking-[0.2em] text-[#dceeff]">Capabilities</span>
+                    <h2 class="mt-2 font-serif text-4xl font-bold tracking-tight text-white sm:text-5xl">What Yuki Can Do</h2>
+                </div>
+
+                <div class="grid gap-5 md:grid-cols-6">
+                    <!-- 01 Interactive Live2D Avatar -->
+                    <div class="reveal frost-card tilt-card rounded-3xl p-7 sm:p-8 md:col-span-3">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-xs font-semibold tracking-widest text-[#f4d08a]">01</span>
+                            <div class="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-200/25 bg-white/[0.04] text-[#f4d08a]">
+                                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <h3 class="mt-5 font-serif text-2xl font-bold text-white">Interactive Live2D Avatar</h3>
+                        <p class="mt-2.5 text-sm leading-relaxed text-slate-300">
+                            9 mapped emotions, real-time audio lip-sync, natural blinking, playful winks, swappable outfits, and touch reactions including headpats and cheek pokes.
+                        </p>
+                    </div>
+
+                    <!-- 02 Autonomous WhatsApp AFK Assistant -->
+                    <div class="reveal frost-card tilt-card rounded-3xl p-7 sm:p-8 md:col-span-3">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-xs font-semibold tracking-widest text-[#f4d08a]">02</span>
+                            <div class="flex h-10 w-10 items-center justify-center rounded-xl border border-rose-300/25 bg-white/[0.04] text-rose-200">
+                                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <h3 class="mt-5 font-serif text-2xl font-bold text-white">Autonomous WhatsApp AFK Assistant</h3>
+                        <p class="mt-2.5 text-sm leading-relaxed text-slate-300">
+                            Background Windows toast listener (<code class="font-mono text-xs text-[#dceeff]">wpndatabase.db</code>) that sends busy replies on a 30-min cooldown, logs who texted to Piksi's chat, and auto-minimizes Opera GX so future notifications arrive cleanly.
+                        </p>
+                    </div>
+
+                    <!-- 03 Neural Voice & Local Memory -->
+                    <div class="reveal frost-card tilt-card rounded-3xl p-6 sm:p-7 md:col-span-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-xs font-semibold tracking-widest text-[#f4d08a]">03</span>
+                            <div class="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-200/25 bg-white/[0.04] text-[#f4d08a]">
+                                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                                    <line x1="12" y1="19" x2="12" y2="23"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <h3 class="mt-5 font-serif text-xl font-bold text-white">Neural Voice &amp; Local Memory</h3>
+                        <p class="mt-2.5 text-sm leading-relaxed text-slate-300">
+                            Expressive Edge Neural TTS, browser voice input, English/Hindi/Hinglish understanding, and persistent local memory in <code class="font-mono text-xs text-[#f4d08a]">memory.json</code>.
+                        </p>
+                    </div>
+
+                    <!-- 04 Webcam Vision & Identity Recognition -->
+                    <div class="reveal frost-card tilt-card rounded-3xl p-6 sm:p-7 md:col-span-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-xs font-semibold tracking-widest text-[#f4d08a]">04</span>
+                            <div class="flex h-10 w-10 items-center justify-center rounded-xl border border-sky-200/25 bg-white/[0.04] text-[#dceeff]">
+                                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M23 7l-7 5 7 5V7z"/>
+                                    <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <h3 class="mt-5 font-serif text-xl font-bold text-white">Webcam Vision &amp; Identity Recognition</h3>
+                        <p class="mt-2.5 text-sm leading-relaxed text-slate-300">
+                            Privacy-first camera toggle with snapshot-on-message Gemini Vision and a local Pekky reference photo (<code class="font-mono text-xs text-[#f4d08a]">pekky_ref.jpg</code>) so she knows who's at the desk.
+                        </p>
+                    </div>
+
+                    <!-- 05 Desktop Control & Mini PiP Mode -->
+                    <div class="reveal frost-card tilt-card rounded-3xl p-6 sm:p-7 md:col-span-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-xs font-semibold tracking-widest text-[#f4d08a]">05</span>
+                            <div class="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-300/25 bg-white/[0.04] text-emerald-200">
+                                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                                    <line x1="8" y1="21" x2="16" y2="21"/>
+                                    <line x1="12" y1="17" x2="12" y2="21"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <h3 class="mt-5 font-serif text-xl font-bold text-white">Desktop Control &amp; Mini PiP Mode</h3>
+                        <p class="mt-2.5 text-sm leading-relaxed text-slate-300">
+                            Launches apps and URLs, adjusts volume, brightness, and media, takes screenshots, and pops into a borderless always-on-top Mini PiP corner window.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =================================================================
+                 6. SAMPLE CONVERSATIONS (3 STATIC CARDS)
+            ================================================================== -->
+            <section id="conversations" class="py-16 sm:py-22">
+                <div class="reveal mb-10">
+                    <span class="font-mono text-xs font-medium uppercase tracking-[0.2em] text-rose-200">Sample Conversations</span>
+                    <h2 class="mt-2 font-serif text-4xl font-bold tracking-tight text-white sm:text-5xl">Moments with Yuki</h2>
+                </div>
+
+                <div class="grid gap-6 lg:grid-cols-3">
+                    <!-- 1: Birthday Greeting -->
+                    <div class="reveal frost-card tilt-card flex flex-col justify-between rounded-3xl p-6 sm:p-7">
+                        <div>
+                            <div class="mb-5 flex items-center justify-between border-b border-white/10 pb-3">
+                                <span class="font-serif text-lg font-bold text-white">Birthday Greeting</span>
+                                <span class="rounded-full border border-amber-200/30 bg-amber-300/10 px-2.5 py-0.5 font-mono text-[10px] text-[#f4d08a]">Dec 25</span>
+                            </div>
+                            <div class="space-y-3.5 text-sm">
+                                <div class="flex justify-end">
+                                    <div class="max-w-[85%] rounded-2xl rounded-tr-sm bg-gradient-to-r from-[#c81d3b] to-[#d99b43] px-4 py-2.5 font-medium text-white">
+                                        Happy Birthday Yuki! Merry Christmas!
+                                    </div>
+                                </div>
+                                <div class="flex justify-start">
+                                    <div class="max-w-[92%] rounded-2xl rounded-tl-sm border border-white/10 bg-white/[0.05] px-4 py-3 text-slate-100">
+                                        Aww, thank you so much! Merry Christmas to you too — stopping by on my birthday already puts you at the top of my nice list!
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="mt-5 pt-3 font-mono text-[11px] text-slate-400">Mood: Happy · Visitor Welcome</p>
+                    </div>
+
+                    <!-- 2: Webcam Vision -->
+                    <div class="reveal frost-card tilt-card flex flex-col justify-between rounded-3xl p-6 sm:p-7">
+                        <div>
+                            <div class="mb-5 flex items-center justify-between border-b border-white/10 pb-3">
+                                <span class="font-serif text-lg font-bold text-white">Webcam Vision</span>
+                                <span class="rounded-full border border-sky-200/30 bg-sky-400/10 px-2.5 py-0.5 font-mono text-[10px] text-[#dceeff]">Gemini Vision</span>
+                            </div>
+                            <div class="space-y-3.5 text-sm">
+                                <div class="flex justify-end">
+                                    <div class="max-w-[85%] rounded-2xl rounded-tr-sm bg-gradient-to-r from-[#c81d3b] to-[#d99b43] px-4 py-2.5 font-medium text-white">
+                                        Wait, what am I holding right now?
+                                    </div>
+                                </div>
+                                <div class="flex justify-start">
+                                    <div class="max-w-[92%] rounded-2xl rounded-tl-sm border border-white/10 bg-white/[0.05] px-4 py-3 text-slate-100">
+                                        Haha, that's your headset — and yep, I can tell it's really you, Pekky! Queuing up a Valorant match?
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="mt-5 pt-3 font-mono text-[11px] text-slate-400">Snapshot-on-message · Pekky ID match</p>
+                    </div>
+
+                    <!-- 3: Autonomous AFK Mode -->
+                    <div class="reveal frost-card tilt-card flex flex-col justify-between rounded-3xl p-6 sm:p-7">
+                        <div>
+                            <div class="mb-5 flex items-center justify-between border-b border-white/10 pb-3">
+                                <span class="font-serif text-lg font-bold text-white">Autonomous AFK Mode</span>
+                                <span class="rounded-full border border-emerald-300/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] text-emerald-200">AFK Guard</span>
+                            </div>
+                            <div class="space-y-3.5 text-sm">
+                                <div class="flex justify-end">
+                                    <div class="max-w-[85%] rounded-2xl rounded-tr-sm bg-gradient-to-r from-[#c81d3b] to-[#d99b43] px-4 py-2.5 font-medium text-white">
+                                        I'm going AFK
+                                    </div>
+                                </div>
+                                <div class="flex justify-start">
+                                    <div class="max-w-[92%] rounded-2xl rounded-tl-sm border border-white/10 bg-white/[0.05] px-4 py-3 text-slate-100">
+                                        Got it! AFK mode is on. I'll send a busy reply, log who texted in Piksi's chat, and minimize Opera GX right after.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="mt-5 pt-3 font-mono text-[11px] text-slate-400">30-min cooldown · Auto-minimizes Opera GX</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =================================================================
+                 7. ARCHITECTURE & TECH STACK (3-COLUMN BREAKDOWN)
+            ================================================================== -->
+            <section id="architecture" class="py-16 sm:py-22">
+                <div class="reveal mb-10">
+                    <span class="font-mono text-xs font-medium uppercase tracking-[0.2em] text-[#f4d08a]">Architecture &amp; Tech Stack</span>
+                    <h2 class="mt-2 font-serif text-4xl font-bold tracking-tight text-white sm:text-5xl">Under the Hood</h2>
+                </div>
+
+                <div class="grid gap-6 lg:grid-cols-3">
+                    <!-- Frontend & Live2D -->
+                    <div class="reveal frost-card tilt-card rounded-3xl p-7">
+                        <span class="font-mono text-xs font-semibold tracking-wider text-[#dceeff]">LAYER 01 · FRONTEND &amp; LIVE2D</span>
+                        <h3 class="mt-3 font-serif text-2xl font-bold text-white">Avatar &amp; Voice UI</h3>
+                        <p class="mt-2 text-sm leading-relaxed text-slate-300">
+                            Renders Yuki's interactive Cubism model, real-time lip-sync, voice capture, and privacy-first webcam snapshots.
+                        </p>
+                        <div class="mt-5 flex flex-wrap gap-2 font-mono text-[11px]">
+                            <span class="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[#dceeff]">HTML/CSS/JS</span>
+                            <span class="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[#dceeff]">pixi-live2d-display</span>
+                            <span class="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[#dceeff]">Cubism Core</span>
+                            <span class="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[#dceeff]">Web Speech API</span>
+                        </div>
+                    </div>
+
+                    <!-- Brain & Voice -->
+                    <div class="reveal frost-card tilt-card rounded-3xl p-7">
+                        <span class="font-mono text-xs font-semibold tracking-wider text-[#f4d08a]">LAYER 02 · BRAIN &amp; VOICE</span>
+                        <h3 class="mt-3 font-serif text-2xl font-bold text-white">Node.js Orchestrator</h3>
+                        <p class="mt-2 text-sm leading-relaxed text-slate-300">
+                            Handles Gemini conversations, webcam vision prompts, neural voice synthesis, and persistent local memory.
+                        </p>
+                        <div class="mt-5 flex flex-wrap gap-2 font-mono text-[11px]">
+                            <span class="rounded-lg border border-amber-200/15 bg-amber-300/[0.06] px-2.5 py-1 text-[#f4d08a]">Node.js + Express</span>
+                            <span class="rounded-lg border border-amber-200/15 bg-amber-300/[0.06] px-2.5 py-1 text-[#f4d08a]">Gemini Chat &amp; Vision API</span>
+                            <span class="rounded-lg border border-amber-200/15 bg-amber-300/[0.06] px-2.5 py-1 text-[#f4d08a]">Edge Neural TTS</span>
+                            <span class="rounded-lg border border-amber-200/15 bg-amber-300/[0.06] px-2.5 py-1 text-[#f4d08a]">memory.json</span>
+                        </div>
+                    </div>
+
+                    <!-- Windows PC Agent -->
+                    <div class="reveal frost-card tilt-card rounded-3xl p-7">
+                        <span class="font-mono text-xs font-semibold tracking-wider text-rose-200">LAYER 03 · WINDOWS PC AGENT</span>
+                        <h3 class="mt-3 font-serif text-2xl font-bold text-white">Python OS Automation</h3>
+                        <p class="mt-2 text-sm leading-relaxed text-slate-300">
+                            Watches Windows toast notifications, automates Opera GX &amp; WhatsApp Web, and manages Always-on-top Auto-PiP.
+                        </p>
+                        <div class="mt-5 flex flex-wrap gap-2 font-mono text-[11px]">
+                            <span class="rounded-lg border border-rose-300/15 bg-rose-400/[0.06] px-2.5 py-1 text-rose-200">Python</span>
+                            <span class="rounded-lg border border-rose-300/15 bg-rose-400/[0.06] px-2.5 py-1 text-rose-200">UIAutomation</span>
+                            <span class="rounded-lg border border-rose-300/15 bg-rose-400/[0.06] px-2.5 py-1 text-rose-200">SQLite wpndatabase.db</span>
+                            <span class="rounded-lg border border-rose-300/15 bg-rose-400/[0.06] px-2.5 py-1 text-rose-200">Opera GX Automation</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- =================================================================
+             8. CREATOR & BIRTHDAY FOOTER
+        ================================================================== -->
+        <footer id="creator" class="relative mt-20 pt-24">
+            <div class="pointer-events-none absolute inset-x-0 top-0 h-24 overflow-hidden" aria-hidden="true">
+                <svg class="h-full w-full" viewBox="0 0 1440 120" preserveAspectRatio="none">
+                    <path d="M0,96 L150,52 L320,86 L520,40 L740,84 L960,36 L1190,80 L1440,48 L1440,120 L0,120 Z" fill="var(--mountain-mid)" opacity="0.75"/>
+                    <path d="M0,120 L0,96 L28,62 L56,98 L92,50 L128,96 L172,72 L212,102 L264,56 L312,100 L368,74 L416,104 L474,58 L526,102 L588,76 L640,104 L702,52 L758,100 L822,74 L876,104 L938,56 L992,100 L1058,72 L1112,102 L1176,48 L1234,98 L1294,70 L1348,98 L1402,60 L1440,94 L1440,120 Z" fill="var(--pine-near)"/>
+                </svg>
+            </div>
+
+            <div class="border-t border-white/10" style="background: var(--pine-near);">
+                <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+                    <div class="flex flex-col items-center justify-center gap-3 text-center">
+                        <span class="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-200/25 bg-white/[0.04] text-[#f4d08a]" aria-hidden="true">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                                <line x1="12" y1="2" x2="12" y2="22"/>
+                                <line x1="3.34" y1="7" x2="20.66" y2="17"/>
+                                <line x1="20.66" y1="7" x2="3.34" y2="17"/>
+                                <path d="M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5"/>
+                            </svg>
+                        </span>
+                        <p class="font-serif text-2xl font-bold text-white sm:text-3xl">
+                            Yuki <span class="text-[#f4d08a]">· Born December 25, 2026</span>
+                        </p>
+                        <p class="font-mono text-xs text-slate-400">
+                            Crafted from scratch with snow &amp; code by Pekky
+                        </p>
+                        <p class="mt-1 font-serif text-base italic text-[#dceeff]/80">
+                            Merry Christmas &amp; Happy Birthday, Yuki
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- =====================================================================
+         JAVASCRIPT: SAFE STORAGE, WINTER ENGINE, FX BURSTS, CONTROLS & PHOTO
+    ====================================================================== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            /* -----------------------------------------------------------------
+               2. ENTRY GATE & BACKGROUND AUDIO (last_christmas)
+            ----------------------------------------------------------------- */
+            const entryGate = document.getElementById('entryGate');
+            const enterBtn = document.getElementById('enterBtn');
+            const bgMusic = document.getElementById('bgMusic');
+            const musicToggleBtn = document.getElementById('musicToggleBtn');
+            const musicEq = document.getElementById('musicEq');
+            const musicNoteIcon = document.getElementById('musicNoteIcon');
+            const musicLabel = document.getElementById('musicLabel');
+            const loadAudioBtn = document.getElementById('loadAudioBtn');
+            const audioFileInput = document.getElementById('audioFileInput');
+
+            let isGateOpen = true;
+            let isMusicPlaying = false;
+            let hasAudioError = false;
+            let fadeRaf = null;
+            let customAudioUrl = null;
+
+            function syncMusicUi(playing) {
+                isMusicPlaying = !!playing;
+                if (musicToggleBtn) musicToggleBtn.setAttribute('aria-pressed', String(isMusicPlaying));
+                if (musicEq) {
+                    musicEq.classList.toggle('hidden', !isMusicPlaying);
+                    musicEq.classList.toggle('playing', isMusicPlaying);
+                }
+                if (musicNoteIcon) musicNoteIcon.classList.toggle('hidden', isMusicPlaying);
+                if (musicLabel) {
+                    musicLabel.textContent = isMusicPlaying ? 'Last Christmas' : 'Music: OFF';
+                }
+            }
+
+            function fadeAudioTo(targetVol, durationMs, onDone) {
+                if (!bgMusic) return;
+                if (fadeRaf) cancelAnimationFrame(fadeRaf);
+                const startVol = bgMusic.volume;
+                const startTime = performance.now();
+
+                function step(now) {
+                    const p = Math.min(1, (now - startTime) / durationMs);
+                    bgMusic.volume = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * p));
+                    if (p < 1) {
+                        fadeRaf = requestAnimationFrame(step);
+                    } else if (onDone) {
+                        onDone();
+                    }
+                }
+                fadeRaf = requestAnimationFrame(step);
+            }
+
+            function startMusicWithFade() {
+                if (!bgMusic) return;
+                bgMusic.volume = 0;
+                const playPromise = bgMusic.play();
+                if (playPromise && typeof playPromise.then === 'function') {
+                    playPromise.then(() => {
+                        hasAudioError = false;
+                        syncMusicUi(true);
+                        fadeAudioTo(0.5, 1200);
+                    }).catch(() => {
+                        hasAudioError = true;
+                        syncMusicUi(false);
+                        if (loadAudioBtn) loadAudioBtn.classList.remove('hidden');
+                        if (musicToggleBtn) {
+                            musicToggleBtn.title = 'last_christmas not found in Preview — click + Audio to load your local file';
+                        }
+                    });
+                }
+            }
+
+            function dismissGate(withMusic, triggerEl) {
+                if (!isGateOpen) return;
+                isGateOpen = false;
+
+                if (triggerEl) {
+                    const rect = triggerEl.getBoundingClientRect();
+                    WinterEngine.spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 56);
+                }
+
+                if (withMusic) {
+                    startMusicWithFade();
+                } else {
+                    syncMusicUi(false);
+                }
+
+                document.body.classList.remove('gate-locked');
+                if (entryGate) {
+                    entryGate.classList.add('gate-exit');
+                    setTimeout(() => {
+                        entryGate.style.display = 'none';
+                    }, 680);
+                }
+            }
+
+            if (enterBtn) {
+                enterBtn.addEventListener('click', () => dismissGate(true, enterBtn));
+            }
+
+            document.addEventListener('keydown', (e) => {
+                if (!isGateOpen) return;
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    dismissGate(true, enterBtn);
+                }
+            });
+
+            if (bgMusic) {
+                bgMusic.addEventListener('error', () => {
+                    hasAudioError = true;
+                    if (loadAudioBtn) loadAudioBtn.classList.remove('hidden');
+                });
+            }
+
+            if (musicToggleBtn) {
+                musicToggleBtn.addEventListener('click', () => {
+                    if (!bgMusic) return;
+                    if (isMusicPlaying) {
+                        fadeAudioTo(0, 350, () => {
+                            bgMusic.pause();
+                            syncMusicUi(false);
+                        });
+                    } else {
+                        if (hasAudioError && !customAudioUrl && audioFileInput) {
+                            audioFileInput.click();
+                            return;
+                        }
+                        startMusicWithFade();
+                    }
+                });
+            }
+
+            if (loadAudioBtn && audioFileInput) {
+                loadAudioBtn.addEventListener('click', () => audioFileInput.click());
+            }
+
+            if (audioFileInput && bgMusic) {
+                audioFileInput.addEventListener('change', (e) => {
+                    const file = e.target.files && e.target.files[0];
+                    if (!file) return;
+                    if (customAudioUrl) URL.revokeObjectURL(customAudioUrl);
+                    customAudioUrl = URL.createObjectURL(file);
+                    bgMusic.src = customAudioUrl;
+                    bgMusic.load();
+                    hasAudioError = false;
+                    startMusicWithFade();
+                    audioFileInput.value = '';
+                });
+            }
+
+            /* -----------------------------------------------------------------
+               3. NAVBAR CONTROLS: FROST/HEARTH, GUST, SNOW ON/OFF, MOBILE MENU
+            ----------------------------------------------------------------- */
+            const SafeStore = {
+                get(key, fallback = null) {
+                    try {
+                        const v = window.localStorage.getItem(key);
+                        return v !== null ? v : fallback;
+                    } catch (e) {
+                        return fallback;
+                    }
+                },
+                set(key, val) {
+                    try {
+                        window.localStorage.setItem(key, String(val));
+                    } catch (e) {}
+                },
+                remove(key) {
+                    try {
+                        window.localStorage.removeItem(key);
+                    } catch (e) {}
+                }
+            };
+
+            /* -----------------------------------------------------------------
+               1. WINTER ENGINE: AURORA BOREALIS, STARS, SHOOTING STARS, SNOW & FX
+            ----------------------------------------------------------------- */
+            const WinterEngine = (function createWinterEngine() {
+                const bgCanvas = document.getElementById('winterCanvas');
+                const fxCanvas = document.getElementById('fxCanvas');
+                const bgCtx = bgCanvas ? bgCanvas.getContext('2d') : null;
+                const fxCtx = fxCanvas ? fxCanvas.getContext('2d') : null;
+
+                let W = window.innerWidth;
+                let H = window.innerHeight;
+                let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+                let theme = 'frost';
+                let snowEnabled = true;
+                let gustStrength = 0; // 0..1 decays smoothly over ~3.5s
+                let time = 0;
+
+                const stars = [];
+                const flakes = [];
+                const shootingStars = [];
+                const fxParticles = [];
+
+                function resize() {
+                    W = window.innerWidth;
+                    H = window.innerHeight;
+                    dpr = Math.min(window.devicePixelRatio || 1, 2);
+                    [bgCanvas, fxCanvas].forEach((c) => {
+                        if (!c) return;
+                        c.width = Math.floor(W * dpr);
+                        c.height = Math.floor(H * dpr);
+                        c.style.width = W + 'px';
+                        c.style.height = H + 'px';
+                    });
+                    if (bgCtx) bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                    if (fxCtx) fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                }
+
+                function initScene() {
+                    stars.length = 0;
+                    const starCount = Math.min(130, Math.floor((W * H) / 11000));
+                    for (let i = 0; i < starCount; i++) {
+                        stars.push({
+                            x: Math.random() * W,
+                            y: Math.random() * H * 0.68,
+                            r: Math.random() * 1.4 + 0.35,
+                            phase: Math.random() * Math.PI * 2,
+                            speed: Math.random() * 0.025 + 0.008
+                        });
+                    }
+
+                    flakes.length = 0;
+                    const flakeCount = Math.min(140, Math.floor(W / 10));
+                    for (let i = 0; i < flakeCount; i++) {
+                        const layer = Math.random() < 0.5 ? 0 : (Math.random() < 0.7 ? 1 : 2);
+                        flakes.push({
+                            x: Math.random() * W,
+                            y: Math.random() * H,
+                            layer,
+                            r: layer === 0 ? Math.random() * 1.3 + 0.7 : (layer === 1 ? Math.random() * 1.8 + 1.4 : Math.random() * 2.5 + 2.2),
+                            vy: layer === 0 ? Math.random() * 0.45 + 0.25 : (layer === 1 ? Math.random() * 0.75 + 0.5 : Math.random() * 1.15 + 0.8),
+                            vx: (Math.random() - 0.5) * 0.35,
+                            wobble: Math.random() * Math.PI * 2,
+                            wobbleSpeed: Math.random() * 0.022 + 0.008,
+                            alpha: layer === 0 ? 0.38 : (layer === 1 ? 0.62 : 0.85),
+                            crystal: layer === 2 && Math.random() < 0.45
+                        });
+                    }
+                }
+
+                function drawAurora() {
+                    if (!bgCtx) return;
+                    const palettes = theme === 'hearth'
+                        ? [
+                            ['rgba(230, 57, 86, 0.14)', 'rgba(246, 207, 124, 0.09)', 'rgba(180, 40, 60, 0)'],
+                            ['rgba(245, 158, 11, 0.11)', 'rgba(230, 57, 86, 0.07)', 'rgba(120, 20, 40, 0)']
+                        ]
+                        : [
+                            ['rgba(56, 189, 248, 0.13)', 'rgba(167, 139, 250, 0.09)', 'rgba(14, 165, 233, 0)'],
+                            ['rgba(244, 208, 138, 0.08)', 'rgba(99, 102, 241, 0.10)', 'rgba(56, 189, 248, 0)']
+                        ];
+
+                    bgCtx.save();
+                    bgCtx.globalCompositeOperation = 'screen';
+                    palettes.forEach((cols, idx) => {
+                        bgCtx.beginPath();
+                        const baseY = H * (0.16 + idx * 0.11);
+                        bgCtx.moveTo(0, baseY);
+                        for (let x = 0; x <= W; x += 60) {
+                            const wave = Math.sin(x * 0.0032 + time * (0.55 + idx * 0.25) + idx * 2.1) * 42
+                                       + Math.cos(x * 0.006 - time * 0.35) * 18;
+                            bgCtx.lineTo(x, baseY + wave);
+                        }
+                        bgCtx.lineTo(W, baseY + 180);
+                        bgCtx.lineTo(0, baseY + 180);
+                        bgCtx.closePath();
+
+                        const grad = bgCtx.createLinearGradient(0, baseY - 60, 0, baseY + 170);
+                        grad.addColorStop(0, cols[2]);
+                        grad.addColorStop(0.35, cols[0]);
+                        grad.addColorStop(0.7, cols[1]);
+                        grad.addColorStop(1, cols[2]);
+                        bgCtx.fillStyle = grad;
+                        bgCtx.fill();
+                    });
+                    bgCtx.restore();
+                }
+
+                function drawStars() {
+                    if (!bgCtx) return;
+                    for (let i = 0; i < stars.length; i++) {
+                        const s = stars[i];
+                        s.phase += s.speed;
+                        const a = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(s.phase));
+                        bgCtx.fillStyle = `rgba(235, 245, 255, ${a.toFixed(3)})`;
+                        bgCtx.beginPath();
+                        bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                        bgCtx.fill();
+                    }
+
+                    // Occasional diagonal shooting star
+                    if (Math.random() < 0.004 && shootingStars.length < 2) {
+                        shootingStars.push({
+                            x: Math.random() * W * 0.75 + W * 0.1,
+                            y: Math.random() * H * 0.28,
+                            vx: -(Math.random() * 6 + 7),
+                            vy: Math.random() * 3 + 3.5,
+                            life: 1
+                        });
+                    }
+                    for (let i = shootingStars.length - 1; i >= 0; i--) {
+                        const st = shootingStars[i];
+                        st.x += st.vx;
+                        st.y += st.vy;
+                        st.life -= 0.022;
+                        if (st.life <= 0) {
+                            shootingStars.splice(i, 1);
+                            continue;
+                        }
+                        const grad = bgCtx.createLinearGradient(st.x, st.y, st.x - st.vx * 8, st.y - st.vy * 8);
+                        grad.addColorStop(0, `rgba(255, 248, 225, ${st.life.toFixed(2)})`);
+                        grad.addColorStop(1, 'rgba(220, 238, 255, 0)');
+                        bgCtx.strokeStyle = grad;
+                        bgCtx.lineWidth = 1.6;
+                        bgCtx.beginPath();
+                        bgCtx.moveTo(st.x, st.y);
+                        bgCtx.lineTo(st.x - st.vx * 8, st.y - st.vy * 8);
+                        bgCtx.stroke();
+                    }
+                }
+
+                function drawSnow() {
+                    if (!bgCtx || !snowEnabled) return;
+                    const windForce = gustStrength * 13.5;
+
+                    for (let i = 0; i < flakes.length; i++) {
+                        const f = flakes[i];
+                        f.wobble += f.wobbleSpeed + gustStrength * 0.08;
+                        const layerMult = f.layer === 0 ? 0.55 : (f.layer === 1 ? 1.0 : 1.45);
+                        const swirl = gustStrength > 0.02 ? Math.sin(f.wobble * 2.4 + f.y * 0.015) * gustStrength * 4.5 : 0;
+
+                        f.x += f.vx + Math.sin(f.wobble) * 0.45 + windForce * layerMult;
+                        f.y += f.vy * (1 + gustStrength * 0.95) + swirl * 0.3;
+
+                        if (f.y > H + 12) { f.y = -12; f.x = Math.random() * W; }
+                        if (f.y < -16) { f.y = H + 10; }
+                        if (f.x > W + 16) { f.x = -12; }
+                        if (f.x < -16) { f.x = W + 12; }
+
+                        bgCtx.fillStyle = `rgba(235, 245, 255, ${f.alpha})`;
+                        if (f.crystal) {
+                            bgCtx.strokeStyle = `rgba(220, 238, 255, ${(f.alpha * 0.9).toFixed(2)})`;
+                            bgCtx.lineWidth = 0.85;
+                            bgCtx.beginPath();
+                            bgCtx.moveTo(f.x - f.r, f.y);
+                            bgCtx.lineTo(f.x + f.r, f.y);
+                            bgCtx.moveTo(f.x, f.y - f.r);
+                            bgCtx.lineTo(f.x, f.y + f.r);
+                            bgCtx.stroke();
+                        } else {
+                            bgCtx.beginPath();
+                            bgCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                            bgCtx.fill();
+                        }
+                    }
+                }
+
+                function drawFxParticles() {
+                    if (!fxCtx) return;
+                    fxCtx.clearRect(0, 0, W, H);
+                    if (!fxParticles.length) return;
+
+                    for (let i = fxParticles.length - 1; i >= 0; i--) {
+                        const p = fxParticles[i];
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        p.vy += p.gravity;
+                        p.vx *= 0.985;
+                        p.rot += p.vrot;
+                        p.life -= p.decay;
+
+                        if (p.life <= 0) {
+                            fxParticles.splice(i, 1);
+                            continue;
+                        }
+
+                        fxCtx.save();
+                        fxCtx.translate(p.x, p.y);
+                        fxCtx.rotate(p.rot);
+                        fxCtx.globalAlpha = Math.max(0, p.life);
+                        fxCtx.fillStyle = p.color;
+
+                        if (p.shape === 'star') {
+                            fxCtx.beginPath();
+                            const r = p.size;
+                            fxCtx.moveTo(0, -r);
+                            fxCtx.lineTo(r * 0.28, -r * 0.28);
+                            fxCtx.lineTo(r, 0);
+                            fxCtx.lineTo(r * 0.28, r * 0.28);
+                            fxCtx.lineTo(0, r);
+                            fxCtx.lineTo(-r * 0.28, r * 0.28);
+                            fxCtx.lineTo(-r, 0);
+                            fxCtx.lineTo(-r * 0.28, -r * 0.28);
+                            fxCtx.closePath();
+                            fxCtx.fill();
+                        } else {
+                            fxCtx.beginPath();
+                            fxCtx.arc(0, 0, p.size * 0.65, 0, Math.PI * 2);
+                            fxCtx.fill();
+                        }
+                        fxCtx.restore();
+                    }
+                }
+
+                function loop() {
+                    time += 0.016;
+                    if (gustStrength > 0.001) {
+                        gustStrength *= 0.984; // smooth ~3.5s decay
+                    } else {
+                        gustStrength = 0;
+                    }
+
+                    if (bgCtx) {
+                        bgCtx.clearRect(0, 0, W, H);
+                        drawAurora();
+                        drawStars();
+                        drawSnow();
+                    }
+                    drawFxParticles();
+                    requestAnimationFrame(loop);
+                }
+
+                resize();
+                initScene();
+                window.addEventListener('resize', () => {
+                    resize();
+                    initScene();
+                });
+                requestAnimationFrame(loop);
+
+                return {
+                    setTheme(nextTheme) {
+                        theme = nextTheme === 'hearth' ? 'hearth' : 'frost';
+                    },
+                    setSnow(enabled) {
+                        snowEnabled = !!enabled;
+                    },
+                    triggerGust() {
+                        gustStrength = 1.0;
+                    },
+                    spawnBurst(x, y, count = 42) {
+                        const colors = ['#f4d08a', '#dceeff', '#ffffff', '#f472b6', '#e63956'];
+                        for (let i = 0; i < count; i++) {
+                            const angle = Math.random() * Math.PI * 2;
+                            const speed = Math.random() * 5.8 + 1.8;
+                            fxParticles.push({
+                                x,
+                                y,
+                                vx: Math.cos(angle) * speed,
+                                vy: Math.sin(angle) * speed - 1.6,
+                                gravity: 0.075,
+                                size: Math.random() * 5.5 + 2.5,
+                                rot: Math.random() * Math.PI * 2,
+                                vrot: (Math.random() - 0.5) * 0.18,
+                                color: colors[i % colors.length],
+                                shape: i % 2 === 0 ? 'star' : 'dot',
+                                life: 1.0,
+                                decay: Math.random() * 0.016 + 0.014
+                            });
+                        }
+                    }
+                };
+            })();
+
+            /* -----------------------------------------------------------------
+               2. NAVBAR CONTROLS: FROST/HEARTH, GUST, SNOW ON/OFF, MOBILE MENU
+            ----------------------------------------------------------------- */
+            const htmlEl = document.documentElement;
+            const themeBtn = document.getElementById('themeBtn');
+            const themeLabel = document.getElementById('themeLabel');
+            const themeIcon = document.getElementById('themeIcon');
+            const gustBtn = document.getElementById('gustBtn');
+            const snowBtn = document.getElementById('snowBtn');
+            const snowLabel = document.getElementById('snowLabel');
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+
+            let currentTheme = SafeStore.get('yuki_winter_theme', 'frost');
+            let isSnowOn = true;
+
+            function applyTheme(next) {
+                currentTheme = next === 'hearth' ? 'hearth' : 'frost';
+                htmlEl.setAttribute('data-theme', currentTheme);
+                WinterEngine.setTheme(currentTheme);
+                SafeStore.set('yuki_winter_theme', currentTheme);
+
+                if (themeLabel) {
+                    themeLabel.textContent = currentTheme === 'hearth' ? 'Hearth' : 'Frost';
+                }
+                if (themeIcon) {
+                    themeIcon.innerHTML = currentTheme === 'hearth'
+                        ? '<path d="M12 2c.5 3.5 4 5.5 4 9.5a4 4 0 1 1-8 0c0-2 .8-3.6 2-5 .2 1.4 1.1 2.2 2 2.2 0-2.5-.5-4.7 0-6.7z"/>'
+                        : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+                }
+            }
+            applyTheme(currentTheme);
+
+            if (themeBtn) {
+                themeBtn.addEventListener('click', () => {
+                    applyTheme(currentTheme === 'frost' ? 'hearth' : 'frost');
+                });
+            }
+
+            if (gustBtn) {
+                let gustTimer = null;
+                gustBtn.addEventListener('click', () => {
+                    if (!isSnowOn) {
+                        isSnowOn = true;
+                        WinterEngine.setSnow(true);
+                        if (snowLabel) snowLabel.textContent = 'Snow: ON';
+                        if (snowBtn) snowBtn.setAttribute('aria-pressed', 'true');
+                    }
+                    WinterEngine.triggerGust();
+                    gustBtn.classList.add('gust-active');
+                    clearTimeout(gustTimer);
+                    gustTimer = setTimeout(() => gustBtn.classList.remove('gust-active'), 900);
+                });
+            }
+
+            if (snowBtn) {
+                snowBtn.addEventListener('click', () => {
+                    isSnowOn = !isSnowOn;
+                    WinterEngine.setSnow(isSnowOn);
+                    if (snowLabel) snowLabel.textContent = isSnowOn ? 'Snow: ON' : 'Snow: OFF';
+                    snowBtn.setAttribute('aria-pressed', String(isSnowOn));
+                });
+            }
+
+            if (mobileMenuBtn && mobileMenu) {
+                mobileMenuBtn.addEventListener('click', () => {
+                    mobileMenu.classList.toggle('hidden');
+                });
+                mobileMenu.querySelectorAll('.mobile-link').forEach((link) => {
+                    link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+                });
+            }
+
+            /* -----------------------------------------------------------------
+               3. WAX-SEALED BIRTHDAY LETTER & WISH COUNTER
+            ----------------------------------------------------------------- */
+            const waxSealBtn = document.getElementById('waxSealBtn');
+            const breakSealBtn = document.getElementById('breakSealBtn');
+            const resealBtn = document.getElementById('resealBtn');
+            const letterSealed = document.getElementById('letterSealed');
+            const letterOpened = document.getElementById('letterOpened');
+            const wishBtn = document.getElementById('wishBtn');
+            const wishCountEl = document.getElementById('wishCount');
+            const wishReplyEl = document.getElementById('wishReply');
+
+            const WISH_KEY = 'yuki_bday_wishes_v1';
+            const bdayReplies = [
+                "Hehe, thank you so much for the birthday wish! Logging this straight into memory.json.",
+                "Wait, are you trying to make me blush on my birthday? Because it's working — with zero sweatdrop this time!",
+                "Born on December 25 means I officially get double cake — one for Christmas and one for my birthday!",
+                "Aww, you remembered! Grab some hot cocoa and stay warm tonight, okay?",
+                "Best Christmas birthday ever! Thanks for stopping by my little snowy corner of the web."
+            ];
+
+            let wishCount = parseInt(SafeStore.get(WISH_KEY, '1'), 10);
+            if (isNaN(wishCount) || wishCount < 1) wishCount = 1;
+            let replyIdx = 0;
+
+            if (wishCountEl) wishCountEl.textContent = String(wishCount);
+
+            function openLetter(triggerEl) {
+                if (triggerEl) {
+                    const rect = triggerEl.getBoundingClientRect();
+                    WinterEngine.spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 48);
+                }
+                if (letterSealed) letterSealed.classList.add('letter-hidden');
+                if (letterOpened) letterOpened.classList.remove('letter-hidden');
+            }
+
+            function closeLetter() {
+                if (letterOpened) letterOpened.classList.add('letter-hidden');
+                if (letterSealed) letterSealed.classList.remove('letter-hidden');
+            }
+
+            if (waxSealBtn) waxSealBtn.addEventListener('click', () => openLetter(waxSealBtn));
+            if (breakSealBtn) breakSealBtn.addEventListener('click', () => openLetter(waxSealBtn || breakSealBtn));
+            if (resealBtn) resealBtn.addEventListener('click', closeLetter);
+
+            if (wishBtn) {
+                wishBtn.addEventListener('click', () => {
+                    const rect = wishBtn.getBoundingClientRect();
+                    WinterEngine.spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 36);
+
+                    wishCount += 1;
+                    if (wishCountEl) wishCountEl.textContent = String(wishCount);
+                    SafeStore.set(WISH_KEY, wishCount);
+
+                    if (wishReplyEl) {
+                        wishReplyEl.textContent = '"' + bdayReplies[replyIdx % bdayReplies.length] + '" — Yuki';
+                        wishReplyEl.classList.remove('hidden');
+                    }
+                    replyIdx += 1;
+                });
+            }
+
+            /* -----------------------------------------------------------------
+               4. COLLECTOR'S PORTRAIT FRAME (REAL YUKI SCREENSHOT)
+            ----------------------------------------------------------------- */
+            const STORAGE_KEY = 'yuki_showcase_photo_v1';
+            const LEGACY_KEY = 'yuki_real_photo_v1';
+            const img = document.getElementById('yukiPortrait');
+            const card = document.getElementById('portraitCard');
+            const dropzone = document.getElementById('photoDropzone');
+            const controls = document.getElementById('portraitControls');
+            const loadBtn = document.getElementById('loadPhotoBtn');
+            const changeBtn = document.getElementById('changePhotoBtn');
+            const viewModeBtn = document.getElementById('viewModeBtn');
+            const resetBtn = document.getElementById('resetPhotoBtn');
+            const fileInput = document.getElementById('photoFileInput');
+            const statusMsg = document.getElementById('photoStatusMsg');
+
+            let isZoomed = false;
+
+            function showPhoto() {
+                if (!img) return;
+                img.classList.remove('opacity-0');
+                img.classList.add('opacity-100');
+                if (dropzone) dropzone.classList.add('hidden');
+                if (controls) {
+                    controls.classList.remove('hidden');
+                    controls.classList.add('flex');
+                }
+            }
+
+            function showDropzone() {
+                if (!img) return;
+                img.classList.remove('opacity-100');
+                img.classList.add('opacity-0');
+                if (dropzone) dropzone.classList.remove('hidden');
+                if (controls) {
+                    controls.classList.add('hidden');
+                    controls.classList.remove('flex');
+                }
+            }
+
+            function processFile(file) {
+                if (!file || !file.type.startsWith('image/')) {
+                    if (statusMsg) statusMsg.textContent = 'Please select a valid PNG, JPG, or WebP image.';
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const temp = new Image();
+                    temp.onload = () => {
+                        try {
+                            const maxDim = 1280;
+                            let w = temp.width;
+                            let h = temp.height;
+                            if (w > maxDim || h > maxDim) {
+                                const s = maxDim / Math.max(w, h);
+                                w = Math.round(w * s);
+                                h = Math.round(h * s);
+                            }
+                            const c = document.createElement('canvas');
+                            c.width = w;
+                            c.height = h;
+                            c.getContext('2d').drawImage(temp, 0, 0, w, h);
+                            const compressed = c.toDataURL('image/jpeg', 0.88);
+                            img.src = compressed;
+                            showPhoto();
+                            SafeStore.set(STORAGE_KEY, compressed);
+                        } catch (e) {
+                            img.src = ev.target.result;
+                            showPhoto();
+                        }
+                    };
+                    temp.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+
+            const savedPhoto = SafeStore.get(STORAGE_KEY) || SafeStore.get(LEGACY_KEY);
+            if (savedPhoto && img) {
+                img.src = savedPhoto;
+                showPhoto();
+            }
+
+            if (img) {
+                img.addEventListener('load', () => {
+                    if (img.naturalWidth > 0) showPhoto();
+                });
+                img.addEventListener('error', showDropzone);
+                if (!savedPhoto && img.complete) {
+                    if (img.naturalWidth > 0) showPhoto();
+                    else showDropzone();
+                }
+            }
+
+            if (loadBtn && fileInput) loadBtn.addEventListener('click', () => fileInput.click());
+            if (changeBtn && fileInput) changeBtn.addEventListener('click', () => fileInput.click());
+
+            if (viewModeBtn && img) {
+                viewModeBtn.addEventListener('click', () => {
+                    isZoomed = !isZoomed;
+                    if (isZoomed) {
+                        img.classList.remove('portrait-full');
+                        img.classList.add('portrait-zoomed');
+                        viewModeBtn.textContent = 'Full View';
+                    } else {
+                        img.classList.remove('portrait-zoomed');
+                        img.classList.add('portrait-full');
+                        viewModeBtn.textContent = 'Portrait Zoom';
+                    }
+                });
+            }
+
+            if (resetBtn && img) {
+                resetBtn.addEventListener('click', () => {
+                    SafeStore.remove(STORAGE_KEY);
+                    SafeStore.remove(LEGACY_KEY);
+                    img.src = './catgirl_2k_upscaled.png';
+                    showPhoto();
+                });
+            }
+
+            if (fileInput) {
+                fileInput.addEventListener('change', (e) => {
+                    if (e.target.files && e.target.files[0]) {
+                        processFile(e.target.files[0]);
+                        fileInput.value = '';
+                    }
+                });
+            }
+
+            if (card && dropzone) {
+                ['dragenter', 'dragover'].forEach((evt) => {
+                    card.addEventListener(evt, (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        dropzone.classList.add('dropzone-hover');
+                    });
+                });
+                ['dragleave', 'drop'].forEach((evt) => {
+                    card.addEventListener(evt, (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        dropzone.classList.remove('dropzone-hover');
+                    });
+                });
+                card.addEventListener('drop', (e) => {
+                    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+                    if (file) processFile(file);
+                });
+            }
+
+            /* -----------------------------------------------------------------
+               5. 3D MOUSE-TILT & GOLDEN SPECULAR GLARE
+            ----------------------------------------------------------------- */
+            if (!window.matchMedia('(pointer: coarse)').matches) {
+                document.querySelectorAll('.tilt-card').forEach((el) => {
+                    el.addEventListener('mousemove', (e) => {
+                        const rect = el.getBoundingClientRect();
+                        const x = e.clientX - rect.left;
+                        const y = e.clientY - rect.top;
+                        const rx = ((y / rect.height) - 0.5) * -4.5;
+                        const ry = ((x / rect.width) - 0.5) * 4.5;
+                        el.style.setProperty('--glare-x', `${x}px`);
+                        el.style.setProperty('--glare-y', `${y}px`);
+                        el.style.transform = `perspective(950px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`;
+                    });
+                    el.addEventListener('mouseleave', () => {
+                        el.style.transform = 'perspective(950px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+                    });
+                });
+            }
+
+            /* -----------------------------------------------------------------
+               6. SCROLL REVEAL
+            ----------------------------------------------------------------- */
+            const revealItems = document.querySelectorAll('.reveal');
+            if ('IntersectionObserver' in window) {
+                const obs = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                            obs.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.1 });
+                revealItems.forEach((el) => obs.observe(el));
+            } else {
+                revealItems.forEach((el) => el.classList.add('visible'));
+            }
+
+            /* -----------------------------------------------------------------
+               7. LIVE AGE COUNTER (DEC 25, 2026: DAYS IN YEAR 1, YEARS + COUNTDOWN AFTER)
+            ----------------------------------------------------------------- */
+            const heroAgeText = document.getElementById('heroAgeText');
+            const profileAgePrimary = document.getElementById('profileAgePrimary');
+            const profileAgeSub = document.getElementById('profileAgeSub');
+
+            const BIRTH_YEAR = 2026;
+            const BIRTH_MONTH = 11; // December (0-indexed)
+            const BIRTH_DAY = 25;
+
+            function getOrdinal(n) {
+                const s = ['th', 'st', 'nd', 'rd'];
+                const v = n % 100;
+                return n + (s[(v - 20) % 10] || s[v] || s[0]);
+            }
+
+            function updateAgeCounter() {
+                const now = new Date();
+                const birthDate = new Date(BIRTH_YEAR, BIRTH_MONTH, BIRTH_DAY, 0, 0, 0, 0);
+                const firstBday = new Date(BIRTH_YEAR + 1, BIRTH_MONTH, BIRTH_DAY, 0, 0, 0, 0);
+                const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+
+                if (now < firstBday) {
+                    // Year 1: show age in days (Dec 25, 2026 = Day 0)
+                    const msPerDay = 86400000;
+                    const daysOld = Math.max(0, Math.round((todayMidnight - birthDate) / msPerDay));
+                    const daysLeft = Math.max(1, Math.ceil((firstBday - now) / msPerDay));
+
+                    let primaryText = '';
+                    if (daysOld === 0) primaryText = 'Born Today · 0 days old';
+                    else if (daysOld === 1) primaryText = '1 day old';
+                    else primaryText = `${daysOld} days old`;
+
+                    const subText = `${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} until Year 1`;
+
+                    if (heroAgeText) heroAgeText.textContent = primaryText;
+                    if (profileAgePrimary) profileAgePrimary.textContent = primaryText;
+                    if (profileAgeSub) profileAgeSub.textContent = subText;
+                } else {
+                    // Year 1+: show age in years + live ticking countdown to next Dec 25
+                    let years = now.getFullYear() - BIRTH_YEAR;
+                    const thisYearBday = new Date(now.getFullYear(), BIRTH_MONTH, BIRTH_DAY, 0, 0, 0, 0);
+                    if (now < thisYearBday) {
+                        years -= 1;
+                    }
+
+                    const isBirthdayToday = (now.getMonth() === BIRTH_MONTH && now.getDate() === BIRTH_DAY);
+                    const nextBdayYear = now >= thisYearBday ? now.getFullYear() + 1 : now.getFullYear();
+                    const nextBday = new Date(nextBdayYear, BIRTH_MONTH, BIRTH_DAY, 0, 0, 0, 0);
+
+                    const diffMs = Math.max(0, nextBday - now);
+                    const totalSec = Math.floor(diffMs / 1000);
+                    const d = Math.floor(totalSec / 86400);
+                    const h = Math.floor((totalSec % 86400) / 3600);
+                    const m = Math.floor((totalSec % 3600) / 60);
+                    const s = totalSec % 60;
+
+                    const ageLabel = `${years} ${years === 1 ? 'year' : 'years'} old`;
+                    const primaryText = isBirthdayToday
+                        ? `${ageLabel} · Happy ${getOrdinal(years)} Birthday!`
+                        : ageLabel;
+                    const subText = `${d}d ${h}h ${m}m ${s}s until turning ${years + 1}`;
+
+                    if (heroAgeText) heroAgeText.textContent = `${ageLabel} · ${d}d to Bday`;
+                    if (profileAgePrimary) profileAgePrimary.textContent = primaryText;
+                    if (profileAgeSub) profileAgeSub.textContent = subText;
+                }
+            }
+
+            updateAgeCounter();
+            setInterval(updateAgeCounter, 1000);
+        });
+    </script>
+</body>
+</html>
